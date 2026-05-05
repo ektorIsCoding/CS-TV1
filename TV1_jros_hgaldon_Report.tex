@@ -1,0 +1,147 @@
+\documentclass[12pt,a4paper]{report}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{graphicx} 
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{listings} % For code snippets
+
+% --- Formatting ---
+\titleformat{\chapter}[hang]
+{\normalfont\huge\bfseries\color{darkgray}}{\thechapter. }{0pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\setlist[itemize]{noitemsep, topsep=5pt}
+
+% Code snippet styling
+\lstset{
+    backgroundcolor=\color{lightgray!10},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!50!black},
+    frame=single
+}
+
+% --- Document Information ---
+\title{
+    \vspace{2in}
+    \textbf{\Huge TV1 - Cryptography and Web Security} \\
+    \vspace{0.5in}
+    \Large Cybersecurity | Computer Science \\
+    Professor: Eric Casanovas \\
+    Academic Year 2025/2026
+}
+\author{
+    \textbf{Jaume Ros Font - Hector Galdón Montañés (Group 2)} \\
+    Universitat d'Andorra
+}
+\date{May 24, 2026}
+
+\begin{document}
+
+% --- Cover Page ---
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+% --- Table of Contents ---
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+
+% --- Chapter 1: Introduction ---
+\chapter{Introduction}
+This report details the implementation, analysis, and cryptanalysis of various cryptographic systems as part of the Treball Virtual 1. The primary objectives are to understand symmetric and asymmetric cryptography, hashing for integrity, and the practical application of password cracking tools.
+
+The project is divided into six core parts:
+\begin{itemize}
+    \item Classical encryption and custom product ciphers.
+    \item Modern symmetric encryption (AES and RC4).
+    \item Asymmetric systems (RSA) and secure communication protocols.
+    \item File integrity via cryptographic hashing.
+    \item Password cracking using rule-based attacks.
+    \item Security analysis and cryptanalysis of implemented systems.
+\end{itemize}
+
+% --- Chapter 2: Part 4.1 Classical Encryption ---
+\chapter{Part 4.1: Classical & Custom Cipher}
+In this section, we developed a multi-round custom cipher combining substitution and transposition techniques.
+
+\section{Implementation Details}
+The custom scheme uses a repeating key-based transformation:
+\begin{itemize}
+    \item \textbf{Substitution:} A Vigenère-style shift where each plaintext character is shifted by the ordinal value of the corresponding key character.
+    \item \textbf{Transposition:} A columnar transposition that rearranges characters into a grid based on the alphabetical order of the key, providing diffusion.
+    \item \textbf{Custom Rounds:} The system allows for a user-defined or random number of rounds (minimum 2), ensuring that a change in one plaintext character affects multiple ciphertext positions.
+\end{itemize}
+
+\section{Security Analysis}
+While the multiple rounds increase complexity, the cipher is not secure against modern cryptanalysis. It remains vulnerable to frequency analysis if the key is short and to known-plaintext attacks.
+
+% --- Chapter 3: Part 4.2 Symmetric Encryption ---
+\chapter{Part 4.2: Symmetric Encryption}
+We implemented and compared RC4 (stream cipher) and AES (block cipher) to evaluate performance and security.
+
+\section{RC4 vs. AES}
+\begin{itemize}
+    \item \textbf{RC4:} Implemented using the Key Scheduling Algorithm (KSA) and Pseudo-Random Generator Algorithm (PRGA). While fast, it is considered insecure due to multiple discovered vulnerabilities.
+    \item \textbf{AES:} Implemented using the \textit{cryptography} library, supporting ECB and CBC modes.
+\end{itemize}
+
+\section{Modes of Operation}
+\begin{itemize}
+    \item \textbf{ECB (Electronic Codebook):} Failed to hide patterns in the ciphertext because identical plaintext blocks produce identical ciphertext.
+    \item \textbf{CBC (Cipher Block Chaining):} Used an Initialization Vector (IV) to randomize the output, effectively hiding patterns.
+\end{itemize}
+
+% --- Chapter 4: Part 4.3 Asymmetric Encryption ---
+\chapter{Part 4.3: Asymmetric Encryption}
+A complete RSA system was implemented to demonstrate the use of trapdoor functions (prime factorization).
+
+\section{Secure Communication Protocol}
+Our system supports four fundamental security pillars:
+\begin{itemize}
+    \item \textbf{Encryption:} Ensures confidentiality by using the recipient's public key.
+    \item \textbf{Authentication:} Proves the sender's identity through digital signatures.
+    \item \textbf{Integrity:} Uses SHA-256 hashing to ensure the message was not altered.
+    \item \textbf{Non-repudiation:} Signatures unique to a private key prevent a sender from denying a message.
+\end{itemize}
+
+\section{Man-in-the-Middle (MitM) Attack}
+We simulated an attack where an adversary (Mallory) intercepts the public key exchange. Without a Public Key Infrastructure (PKI) or certificates, the parties unknowingly encrypt data for the attacker.
+
+% --- Chapter 5: Part 4.4 & 4.5 Hashing and Cracking ---
+\chapter{Part 4.4 and 4.5: Integrity and Password Cracking}
+
+\section{Hashing and Integrity}
+We developed a program using SHA-256 to generate fingerprints for all assignment files. The integrity challenge proved that even adding a single space to a file completely changes its hash, allowing for immediate tamper detection.
+
+\section{Group 2 Cracking Challenge}
+We were tasked with cracking an MD5 hash with a specific pattern: \textit{2 symbols + bip39 word (reversed, lowercase, o $\to$ 0) + 2 numbers + 2 upper}.
+
+\begin{itemize}
+    \item \textbf{Hash:} \texttt{42584c1c9e0259f737667bc5f4474b55}
+    \item \textbf{Tool:} John the Ripper (Jumbo) with a custom \texttt{john.conf} rule.
+    \item \textbf{Recovered Password:} \texttt{!!eciv066UR}
+\end{itemize}
+
+\section{Defense Task}
+To improve security, we recommend moving from MD5 to a salted \textbf{Argon2id} or \textbf{bcrypt} system. Salting ensures that unique hashes are generated even for identical passwords, neutralizing precomputed rule-based attacks.
+
+% --- Chapter 6: Conclusion ---
+\chapter{Conclusion}
+This project successfully demonstrated the implementation and vulnerabilities of various cryptographic primitives. Key takeaways include the necessity of using established block ciphers like AES, the importance of salting in password storage, and the critical role of PKI in preventing Man-in-the-Middle attacks.
+
+\end{document}
